@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-gj8ElIUr/cPpsoCc/A2XEFK2R4Z3MYXVsb9eU0Ts2Zg='; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+<title>Tablero de cuentas</title>
+<style>
+:root{--plane:#f9f9f9;--surface:#fff;--ink:#191919;--ink2:#666;--line:#e3e3e3;--s1:#1f6fca;--campo:#eaf3fe;--campol:#8dbbee;--good:#0b7a1c;--bad:#c22d2e;--warnbg:#fff3d6;--btn:#1f6fca;--s2:#e0662a}
+@media(prefers-color-scheme:dark){:root{--plane:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#a5a5a5;--line:#333;--s1:#5aa5f5;--campo:#14273c;--campol:#35618f;--good:#3cc850;--bad:#ff8586;--warnbg:#3a2f12;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--plane);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1180px;margin:auto;padding:24px 16px 48px}
+h1{font-size:26px;margin:0}h2{font-size:18px;margin:0 0 2px}h3{font-size:18px;margin:0}
+.sub{color:var(--ink2);font-size:13px;margin:0 0 14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0;margin-bottom:12px}
+.aviso{background:var(--warnbg);border-radius:8px;padding:10px 14px;margin:12px 0}
+.campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.dosc{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{font-size:13px;color:var(--ink2);display:flex;flex-direction:column;justify-content:flex-end;gap:4px;min-width:0}
+input,select{font:inherit;color:var(--ink);background:var(--campo);border:1px solid var(--campol);border-radius:8px;padding:8px 10px;min-height:42px;width:100%;min-width:0}
+input:disabled,select:disabled{background:transparent;border-color:var(--line);opacity:1}
+button{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 14px;min-height:42px;cursor:pointer}
+button.pri{background:var(--btn);border-color:var(--btn);color:#fff;font-weight:600}button:disabled{opacity:.5;cursor:not-allowed}
+button.link{border:0;background:none;color:var(--s1);padding:4px 0;min-height:32px}
+:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.tres .card{display:flex;flex-direction:column}
+fieldset{border:0;border-top:1px solid var(--line);margin:12px 0 0;padding:12px 0 0;display:grid;gap:10px;min-width:0}
+.lin{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-variant-numeric:tabular-nums}.lin b{white-space:nowrap}
+.tot{border-top:2px solid var(--ink);margin-top:auto;padding-top:10px}.tot .g{font-size:19px;font-weight:650}
+.sum{border-top:1px solid var(--line);font-weight:650}
+.gris{color:var(--ink2);font-size:13px}.ok{color:var(--good)}.mal{color:var(--bad)}
+.pie{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:end}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--ink2);font-weight:600;font-size:13px}.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}td small{display:block;color:var(--ink2)}tfoot td{font-weight:650;border-bottom:0}
+.dosg{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+@media(max-width:900px){.tres,.dosg{grid-template-columns:1fr}}
+[hidden]{display:none!important}
+
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}nav button[aria-current=page]{background:var(--btn);border-color:var(--btn);color:#fff;font-weight:600}
+.cab{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}.kpis .card{margin:0}.kpis span{color:var(--ink2);font-size:13px;display:block}.kpis b{font-size:22px;white-space:nowrap}
+.filtros{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}.filtros label{flex:0 1 220px}
+.fila{display:grid;grid-template-columns:minmax(100px,150px) 1fr 108px;gap:10px;align-items:center;margin:9px 0;font-size:14px}.pista i{display:block;height:16px;background:var(--s1);border-radius:0 4px 4px 0}.fila b{text-align:right;font-weight:550;font-variant-numeric:tabular-nums}
+summary{cursor:pointer;font-weight:600;min-height:32px}details .campos{margin-top:12px}textarea{font:inherit;color:var(--ink);background:var(--campo);border:1px solid var(--campol);border-radius:8px;padding:10px;width:100%;min-height:130px}
+svg{width:100%;height:auto;display:block}svg text{fill:var(--ink2);font-size:12px}.ley{display:flex;gap:16px;font-size:13px}.ley i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}
+@media(max-width:640px){.kpis{grid-template-columns:1fr 1fr}.kpis b{font-size:17px}.kpis .card{padding:12px}}
+</style></head><body><main>
+<div class="cab"><div><h1>Tablero de cuentas</h1><p class="sub" id="estado" style="margin:4px 0 0"></p></div><button id="bcon">Conectar mis datos</button></div>
+<div id="modo" role="status"></div>
+<section class="card" id="conexion" hidden><h2>Conectar mis datos</h2><p class="sub">Los datos se leen y se guardan en tu repositorio privado. La llave se queda en esta página y se borra al cerrarla o recargarla.</p>
+<form id="fcon"><div class="campos"><label>Tu usuario y repositorio<input id="repo" name="username" autocomplete="username" placeholder="usuario/repositorio" required></label><label>Llave de acceso<input id="llave" name="password" type="password" autocomplete="current-password" required></label></div><div class="pie"><button class="pri">Conectar</button><button type="button" id="bcan">Cancelar</button></div></form></section>
+<nav id="nav"></nav><div id="vista"></div>
+</main><script type="application/json" id="datos">{"version":1,"config":{"nombres":{"S1":"Ana","S2":"Bruno","S3":"Carla"},"acciones":[{"desde":"2026-12-01","partes":[0.3333333333333333,0.3333333333333333,0.3333333333333333]}],"parametros":[{"anio":2027,"regimen":"Ordinario","iva":0.19,"renta":0.35,"ica":0.01,"simple":0.059,"reserva":0.3,"retRenta":0.035,"retIva":0.15,"retIca":0.01}],"tarifas":[{"desde":"2026-12-01","rol":"Desarrollo","tarifa":80000},{"desde":"2026-12-01","rol":"Coordinación","tarifa":60000},{"desde":"2026-12-01","rol":"Ventas","tarifa":50000},{"desde":"2026-12-01","rol":"Administración","tarifa":40000}],"festivos":["2026-12-25","2027-01-01","2027-01-11","2027-03-22","2027-03-25","2027-03-26","2027-05-01","2027-05-10","2027-05-31","2027-06-07","2027-07-05","2027-07-12","2027-07-20","2027-08-07","2027-08-16","2027-10-18","2027-11-01","2027-11-15","2027-12-08","2027-12-25"]},"proyectos":[{"cliente":"Cliente Norte","fecha":"2027-02-01","valor":18000000,"gastos":800000,"ivaGastos":152000,"reservaFija":null,"retRenta":630000,"retIva":513000,"retIca":180000,"recibido":20097000,"anulada":false,"aprueba":"S1","pagos":{"S1":{"estado":"Pagado","descuento":900000},"S2":{"estado":"Pagado","descuento":0},"S3":{"estado":"Pagado","descuento":0}},"factura":"DEMO-1","filas":[{"socio":"S1","rol":"Desarrollo","inicio":"2027-02-01","fin":"2027-02-26","horasDia":4,"sabados":null,"horasSabado":null,"sueltas":null,"especial":null},{"socio":"S2","rol":"Coordinación","inicio":"2027-02-01","fin":"2027-02-26","horasDia":2,"sabados":null,"horasSabado":null,"sueltas":null,"especial":null},{"socio":"S3","rol":"Ventas","inicio":"","fin":"","horasDia":null,"sabados":null,"horasSabado":null,"sueltas":20,"especial":null}]},{"cliente":"Cliente Sur","fecha":"2027-03-01","valor":12000000,"gastos":500000,"ivaGastos":null,"reservaFija":null,"retRenta":null,"retIva":null,"retIca":null,"recibido":null,"anulada":false,"aprueba":"S1","pagos":{},"factura":"DEMO-2","filas":[{"socio":"S1","rol":"Desarrollo","inicio":"2027-03-01","fin":"2027-04-09","horasDia":2,"sabados":null,"horasSabado":null,"sueltas":null,"especial":null},{"socio":"S2","rol":"Coordinación","inicio":"","fin":"","horasDia":null,"sabados":null,"horasSabado":null,"sueltas":30,"especial":null},{"socio":"S3","rol":"Ventas","inicio":"","fin":"","horasDia":null,"sabados":null,"horasSabado":null,"sueltas":25,"especial":null},{"socio":"S3","rol":"Administración","inicio":"","fin":"","horasDia":null,"sabados":null,"horasSabado":null,"sueltas":6,"especial":null}]}]}</script>
+<script>'use strict';
+
+const DIA=864e5,fd=s=>Date.parse(s+'T00:00:00Z');
+function diasHabiles(a,b,fest){let n=0;for(let t=fd(a);t<=fd(b);t+=DIA){const w=new Date(t).getUTCDay();if(w&&w<6&&!fest.has(new Date(t).toISOString().slice(0,10)))n++}return n}
+function sabadosEntre(a,b){let n=0;for(let t=fd(a);t<=fd(b);t+=DIA)if(new Date(t).getUTCDay()===6)n++;return n}
+function vigente(filas,fecha){return filas.filter(x=>x.desde<=fecha).sort((x,y)=>x.desde<y.desde?1:-1)[0]}
+// Una fila = un rol de un socio. Devuelve horas, tarifa, valor y lo que falta.
+function calcFila(f,D,fechaBase){
+  const vacia=!f.rol&&!f.inicio&&!f.fin&&[f.horasDia,f.sabados,f.horasSabado,f.sueltas,f.especial].every(x=>x==null);
+  const r={vacia,horas:0,tarifa:0,valor:0,dias:null,error:'',fecha:f.fecha||f.inicio||fechaBase};
+  if(vacia)return r;
+  const fest=new Set(D.festivos),err=m=>{r.error=r.error||m};
+  if([f.horasDia,f.sabados,f.horasSabado,f.sueltas,f.especial].some(x=>Number.isNaN(x)))err('Hay un número mal escrito');
+  if(!f.rol)err('Falta el rol');
+  if(f.inicio&&f.fin){
+    if(f.fin<f.inicio)err('La fecha de fin es anterior al inicio');
+    else if(fd(f.fin)-fd(f.inicio)>DIA*1830)err('Revisa las fechas: son más de 5 años');
+    else{r.dias=diasHabiles(f.inicio,f.fin,fest);
+      for(let y=+f.inicio.slice(0,4);y<=+f.fin.slice(0,4);y++)if(!D.festivos.some(x=>x.startsWith(y+'-')&&x!==y+'-12-25'))err(`Faltan los festivos de ${y}`);
+      if((f.sabados||0)>sabadosEntre(f.inicio,f.fin))err('Hay más sábados que los que caben entre esas fechas')}
+  }else if(f.horasDia!=null)err(f.inicio?'Falta la fecha de fin':'Falta la fecha de inicio');
+  if((f.inicio||f.fin)&&f.horasDia==null&&f.sabados==null&&f.sueltas==null)err('Faltan las horas');
+  if(f.horasDia<0||f.horasDia>24||f.horasSabado<0||f.horasSabado>24||f.sabados<0||f.especial<0)err('Revisa las horas: hay un valor imposible');
+  if((f.sabados==null)!==(f.horasSabado==null))err('Los sábados necesitan cantidad y horas');
+  if(f.horasDia==null&&f.sabados==null&&f.sueltas==null)err('Faltan las horas');
+  r.horas=(r.dias||0)*(f.horasDia||0)+(f.sabados||0)*(f.horasSabado||0)+(f.sueltas||0);
+  if(r.horas<0)err('Las horas dan negativo');
+  const t=vigente(D.tarifas.filter(x=>x.rol===f.rol),r.fecha);
+  r.tarifa=f.especial>0?f.especial:t?t.tarifa:0;
+  if(f.rol&&!(r.tarifa>0))err('No hay tarifa de ese rol para esa fecha');
+  r.valor=r.horas*r.tarifa;
+  if(r.error){r.valor=0}
+  return r}
+function calcProyecto(p,filas,D){
+  const e=[],P=p.fecha?D.parametros.find(x=>x.anio===+p.fecha.slice(0,4)):null,acc=p.fecha?vigente(D.acciones,p.fecha):null;
+  const fs=filas.map(f=>({...f,...calcFila(f,D,p.fecha)}));
+  const soc=D.socios.map((s,i)=>{const q=fs.filter(f=>f.socio===s&&!f.vacia);return{socio:s,horas:q.reduce((a,f)=>a+f.horas,0),trabajo:q.reduce((a,f)=>a+f.valor,0),parte:acc?acc.partes[i]:0}});
+  const trabajo=soc.reduce((a,s)=>a+s.trabajo,0);
+  if(!p.fecha)e.push('Falta la fecha de la factura');else{if(!P)e.push(`Faltan los parámetros de ${p.fecha.slice(0,4)}`);if(!acc)e.push('Faltan las acciones para esa fecha')}
+  if(!(p.valor>0))e.push('Falta el valor del proyecto');
+  if(Number.isNaN(p.gastos)||p.gastos<0)e.push('Revisa los gastos');
+  const mal=fs.filter(f=>f.error);mal.forEach(f=>e.push(`${D.nombres?D.nombres[f.socio]:f.socio}: ${f.error.toLowerCase()}`));
+  const r={filas:fs,socios:soc,trabajo,errores:e,listo:!e.length};
+  if(!r.listo){soc.forEach(s=>{s.dividendo=null;s.total=null});return r}
+  const simple=P.regimen==='SIMPLE',g=p.gastos||0;
+  r.regimen=P.regimen;r.P=P;
+  r.ica=simple?0:p.valor*P.ica;r.gastos=g;
+  r.antes=p.valor-r.ica-g-trabajo;
+  r.renta=simple?p.valor*P.simple:Math.max(0,r.antes)*P.renta;
+  r.neta=r.antes-r.renta;const pos=Math.max(0,r.neta);
+  r.reserva=Math.min(pos,p.reservaFija==null?pos*P.reserva:p.reservaFija);
+  r.dividendos=pos-r.reserva;
+  soc.forEach(s=>{s.dividendo=r.dividendos*s.parte;s.total=s.trabajo+s.dividendo});
+  // Segunda validación, por otro camino: todo lo que sale debe sumar el valor del proyecto.
+  r.cuadre=r.ica+g+soc.reduce((a,s)=>a+s.total,0)+r.renta+r.reserva+Math.min(0,r.neta)-p.valor;
+  if(Math.abs(r.cuadre)>1){r.errores.push('La cuenta no cuadra');r.listo=false}
+  return r}
+
+const IDS=['S1','S2','S3'],DEMO=document.getElementById('datos').textContent;
+let B=JSON.parse(DEMO),con=null,vista='resumen',P,F,orig=null,R,ver=false,ocupado=false,msg='',filtro={cliente:'',anio:''};
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
+$$=v=>(Math.round(v)<0?'−':'')+'$'+Math.abs(Math.round(v||0)).toLocaleString('es-CO'),nh=v=>v.toLocaleString('es-CO',{maximumFractionDigits:2}),pc=v=>(v*100).toLocaleString('es-CO',{maximumFractionDigits:2})+' %',
+MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],mes=s=>MES[+s.slice(5,7)-1]+' '+s.slice(0,4),rango=(a,b)=>!a?'Sin fechas':!b||a.slice(0,7)===b.slice(0,7)?mes(a):(a.slice(0,4)===b.slice(0,4)?MES[+a.slice(5,7)-1]:mes(a))+' a '+mes(b),
+aPesos=s=>{s=s.replace(/[\s$]/g,'');if(!s)return null;return/^(\d+|\d{1,3}(\.\d{3})+)(,\d+)?$/.test(s)?+s.replace(/\./g,'').replace(',','.'):NaN},
+aNum=s=>{s=s.trim().replace(',','.').replace('−','-');if(!s)return null;return/^[+-]?\d*\.?\d+$/.test(s)?+s:NaN},
+muestra=(v,peso)=>v==null||Number.isNaN(v)?'':peso?v.toLocaleString('es-CO'):String(v).replace('.',','),
+N=i=>B.config.nombres[i],cfg=(c=B.config)=>({...c,socios:IDS}),copia=x=>JSON.parse(JSON.stringify(x)),sum=(a,f)=>a.reduce((t,x)=>t+(f(x)||0),0);
+const nueva=s=>({socio:s,rol:'',inicio:'',fin:'',horasDia:null,sabados:null,horasSabado:null,sueltas:null,especial:null}),CAMPOS=Object.keys(nueva(''));
+const vaciar=()=>{P={factura:'',cliente:'',fecha:'',valor:null,gastos:null,ivaGastos:null,reservaFija:null,retRenta:null,retIva:null,retIca:null,recibido:null,anulada:false,aprueba:'',pagos:{}};F=IDS.map(nueva);orig=null;ver=false};
+// Cuenta completa de un proyecto: la de la calculadora más IVA, retenciones y cobro.
+function cuenta(p,filas,c){const r=calcProyecto(p,filas,cfg(c));if(!r.listo)return r;const q=r.P,sim=r.regimen==='SIMPLE';
+ r.iva=p.valor*q.iva;r.esp={retRenta:sim?0:p.valor*q.retRenta,retIva:r.iva*q.retIva,retIca:sim?0:p.valor*q.retIca};
+ r.ret={};r.avisos=[];for(const[k,t]of[['retRenta','renta'],['retIva','IVA'],['retIca','ICA']]){r.ret[k]=p[k]==null?0:p[k];
+  if(p[k]!=null&&Math.abs(p[k]-r.esp[k])>5)r.avisos.push(`Retención de ${t}: aplicaron ${$$(p[k])} y se esperaban ${$$(r.esp[k])}`)}
+ r.banco=p.valor+r.iva-['retRenta','retIva','retIca'].reduce((a,k)=>a+(p[k]==null?r.esp[k]:p[k]),0);
+ if(p.recibido!=null&&Math.abs(p.recibido-r.banco)>5)r.avisos.push(`Al banco llegaron ${$$(p.recibido)} y se esperaban ${$$(r.banco)}`);
+ return r}
+function lista(){return B.proyectos.map((p,i)=>{const r=cuenta(p,p.filas),a=p.filas.map(f=>f.inicio).filter(Boolean).sort(),b=p.filas.map(f=>f.fin).filter(Boolean).sort();return{p,i,r,ini:a[0]||p.fecha,fin:b.pop()||''}})}
+const filtrada=()=>lista().filter(x=>(!filtro.cliente||x.p.cliente===filtro.cliente)&&(!filtro.anio||x.p.fecha.startsWith(filtro.anio)));
+const inp=(t,k,v,o={})=>`<label>${t}<input ${o.fecha?'type="date"':`type="text" inputmode="${o.peso||o.num?'decimal':'text'}" autocomplete="off"`} data-k="${k}"${o.i!=null?` data-i="${o.i}"`:''}${o.s?` data-s="${o.s}"`:''}${o.peso?' data-peso="1"':o.num?' data-num="1"':''} value="${esc(o.peso||o.num?muestra(v,o.peso):v)}" placeholder="${o.ej||''}"></label>`,
+sel=(t,k,v,ops,x='')=>`<label>${t}<select data-k="${k}"${x}>${ops.map(([a,b])=>`<option value="${esc(a)}"${a===v?' selected':''}>${esc(b)}</option>`).join('')}</select></label>`,
+tabla=(h,f,pie='')=>f.length?`<div class="scroll"><table><thead><tr>${h.map(([t,n])=>`<th${n?' class="n"':''}>${t}</th>`).join('')}</tr></thead><tbody>${f.map(r=>`<tr>${r.map((c,i)=>`<td${h[i][1]?' class="n"':''}>${c}</td>`).join('')}</tr>`).join('')}</tbody>${pie}</table></div>`:'<p class="sub">Aún no hay proyectos guardados.</p>';
+function filtros(){const c=[...new Set(B.proyectos.map(p=>p.cliente))].sort(),a=[...new Set(B.proyectos.map(p=>p.fecha.slice(0,4)))].sort().reverse();
+ return`<div class="filtros"><label>Cliente<select id="fcli"><option value="">Todos</option>${c.map(x=>`<option${x===filtro.cliente?' selected':''}>${esc(x)}</option>`).join('')}</select></label><label>Año<select id="fani"><option value="">Todos</option>${a.map(x=>`<option${x===filtro.anio?' selected':''}>${esc(x)}</option>`).join('')}</select></label></div>`}
+function vResumen(){const T=filtrada().filter(x=>!x.p.anulada),L=T.filter(x=>x.r.listo),S=(f)=>sum(L,f),mal=T.filter(x=>!x.r.listo),av=L.flatMap(x=>x.r.avisos.map(a=>`${x.p.factura}: ${a}`)),pier=L.filter(x=>x.r.neta<0);
+ const k=[['Ingresos sin IVA',S(x=>x.p.valor)],['A pagar por trabajo',S(x=>x.r.trabajo)],['Ganancia neta estimada',S(x=>x.r.neta)],['Reserva de la empresa',S(x=>x.r.reserva)],['Dividendos estimados',S(x=>x.r.dividendos)],['Por cobrar, con IVA',S(x=>x.p.recibido==null?x.r.banco:0)]];
+ const des=[['Trabajo de socios',S(x=>x.r.trabajo)],['Gastos',S(x=>x.r.gastos)],['Renta o SIMPLE',S(x=>x.r.renta)],['ICA',S(x=>x.r.ica)],['Reserva',S(x=>x.r.reserva)],['Dividendos',S(x=>x.r.dividendos)]].sort((a,b)=>b[1]-a[1]),mx=Math.max(1,...des.map(x=>x[1]));
+ const im=[['IVA','DIAN',S(x=>x.r.iva),S(x=>x.p.ivaGastos),S(x=>x.r.ret.retIva)],['Renta o SIMPLE (estimada)','DIAN',S(x=>x.r.renta),0,S(x=>x.r.regimen==='SIMPLE'?0:x.r.ret.retRenta)],['ICA','Secretaría Distrital de Hacienda',S(x=>x.r.ica),0,S(x=>x.r.regimen==='SIMPLE'?0:x.r.ret.retIca)]];
+ return filtros()+[...mal.map(x=>`${x.p.factura} no se puede calcular: ${x.r.errores.join('; ')}`),...av,...pier.map(x=>`${x.p.factura}: NO ALCANZA, faltan ${$$(-x.r.neta)}`)].map(a=>`<p class="aviso">⚠ ${esc(a)}</p>`).join('')
+ +`<section class="kpis">${k.map(([t,v])=>`<div class="card"><span>${t}</span><b>${$$(v)}</b></div>`).join('')}</section>
+ <section class="card"><h2>Lo que recibe cada socio</h2><p class="sub">El trabajo se debe siempre. El dividendo es estimado y solo se paga con el año cerrado y acta.</p>${tabla([['Socio'],['Horas',1],['Trabajo',1],['Descuentos',1],['Neto por trabajo',1],['Pendiente de pago',1],['Dividendo estimado',1]],IDS.map((s,i)=>{const t=S(x=>x.r.socios[i].trabajo),d=S(x=>(x.p.pagos[s]||{}).descuento);return[esc(N(s)),nh(S(x=>x.r.socios[i].horas)),$$(t),$$(d),`<b>${$$(t-d)}</b>`,$$(S(x=>(x.p.pagos[s]||{}).estado==='Pagado'?0:x.r.socios[i].trabajo-((x.p.pagos[s]||{}).descuento||0))),$$(S(x=>x.r.socios[i].dividendo))]}))}</section>
+ <div class="dosg"><section class="card"><h2>Ingresos y ganancia por mes</h2><p class="sub">Según la fecha de la factura, sin IVA</p><div class="ley"><span><i style="background:var(--s1)"></i>Ingresos</span><span><i style="background:var(--s2)"></i>Ganancia neta</span></div>${meses(L)}</section>
+ <section class="card"><h2>A dónde van los ingresos</h2><p class="sub">Todo sin IVA</p>${des.map(([t,v])=>`<div class="fila"><span>${t}</span><span class="pista"><i style="width:${v/mx*100}%"></i></span><b>${$$(v)}</b></div>`).join('')}</section></div>
+ <section class="card"><h2>Impuestos estimados</h2><p class="sub">Tarifas y fechas por confirmar con el contador. No incluye los gastos generales de la empresa.</p>${tabla([['Impuesto'],['Entidad'],['Causado',1],['IVA descontable',1],['Ya retenido',1],['Por pagar',1]],im.map(r=>[r[0],r[1],$$(r[2]),$$(r[3]),$$(r[4]),r[2]-r[3]-r[4]<0?`Saldo a favor ${$$(-(r[2]-r[3]-r[4]))}`:`<b>${$$(r[2]-r[3]-r[4])}</b>`]))}</section>`}
+function meses(L){const m=MES.map((_,i)=>{const q=L.filter(x=>+x.p.fecha.slice(5,7)===i+1);return[sum(q,x=>x.p.valor),sum(q,x=>x.r.neta)]}),mx=Math.max(1,...m.flat()),mn=Math.min(0,...m.flat()),W=520,H=230,y=v=>12+(mx-v)/(mx-mn)*(H-44),w=(W-50)/12;
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Ingresos y ganancia neta por mes">`;for(const v of[mx,mx/2,0])s+=`<line x1="46" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="40" y="${y(v)+4}" text-anchor="end">${(v/1e6).toLocaleString('es-CO',{maximumFractionDigits:1})} M</text>`;
+ m.forEach((p,i)=>{p.forEach((v,j)=>{if(v)s+=`<rect x="${50+i*w+w/2+(j?1:-13)}" y="${Math.min(y(v),y(0))}" width="12" height="${Math.max(2,Math.abs(y(v)-y(0)))}" rx="3" fill="var(--s${j+1})"><title>${MES[i]}, ${j?'ganancia neta':'ingresos'}: ${$$(v)}</title></rect>`});s+=`<text x="${50+i*w+w/2}" y="${H-6}" text-anchor="middle">${MES[i]}</text>`});return s+'</svg>'}
+function vHist(){const L=filtrada(),ok=L.filter(x=>x.r.listo&&!x.p.anulada);
+ return filtros()+`<section class="card"><h2>Histórico de pagos a cada socio</h2><p class="sub">Por proyecto, con el mes en que se ejecutó. Pulsa «Abrir» para corregir algo.</p>${tabla([['Mes en que se ejecutó'],['Proyecto'],['Cliente'],['Valor sin IVA',1],...IDS.map(s=>[esc(N(s)),1]),['Total de los tres',1],['']],L.map(x=>{const ab=`<button data-abrir="${x.i}">Abrir</button>`,c=[esc(rango(x.ini,x.fin)),esc(x.p.factura)+(x.p.anulada?'<small class="mal">Anulada</small>':''),esc(x.p.cliente),$$(x.p.valor)];
+  if(!x.r.listo||x.p.anulada)return[...c,'—','—','—',x.p.anulada?'—':'<span class="mal">⚠ Revisar</span>',ab];
+  return[...c,...x.r.socios.map(s=>`<b>${$$(s.total)}</b><small>Trabajo ${$$(s.trabajo)}</small><small>Dividendo est. ${$$(s.dividendo)}</small>${s.trabajo?`<small>${(x.p.pagos[s.socio]||{}).estado==='Pagado'?'✓ Trabajo pagado':'Trabajo pendiente'}</small>`:''}`),`<b>${$$(sum(x.r.socios,s=>s.total))}</b>`,ab]}),ok.length?`<tfoot><tr><td colspan="3">Total</td><td class="n">${$$(sum(ok,x=>x.p.valor))}</td>${IDS.map((s,i)=>`<td class="n">${$$(sum(ok,x=>x.r.socios[i].total))}</td>`).join('')}<td class="n">${$$(sum(ok,x=>sum(x.r.socios,s=>s.total)))}</td><td></td></tr></tfoot>`:'')}</section>`}
+function vCalc(){const roles=[...new Set(B.config.tarifas.map(t=>t.rol))];
+ return`<section class="card"><h2>1. ${orig==null?'Proyecto nuevo':'Corregir '+esc(B.proyectos[orig].factura)}</h2><p class="sub">Llena los campos azules. Lo demás se calcula solo.</p><div class="campos">${inp('N° de factura o proyecto','factura',P.factura,{ej:'Ej.: F-12'})}${inp('Cliente','cliente',P.cliente)}${inp('Fecha de la factura','fecha',P.fecha,{fecha:1})}${inp('Valor sin IVA','valor',P.valor,{peso:1,ej:'Ej.: 10.000.000'})}${inp('Gastos, sin IVA','gastos',P.gastos,{peso:1,ej:'0 si no hubo'})}</div>
+ <details style="margin-top:14px"${orig!=null?' open':''}><summary>Cobro y retenciones del cliente (cuando pague)</summary><div class="campos">${inp('Retención de renta','retRenta',P.retRenta,{peso:1})}${inp('Retención de IVA','retIva',P.retIva,{peso:1})}${inp('Retención de ICA','retIca',P.retIca,{peso:1})}${inp('Recibido en banco','recibido',P.recibido,{peso:1})}${inp('IVA descontable de los gastos','ivaGastos',P.ivaGastos,{peso:1})}${sel('Factura','anulada',P.anulada?'si':'',[['','Activa'],['si','Anulada']])}</div><div id="cobro"></div></details></section>
+ <h2 style="margin:20px 0 2px">2. El trabajo de cada socio</h2><p class="sub">Si alguien no trabajó en el proyecto, deja su calculadora vacía.</p><section class="tres">${IDS.map((s,si)=>{const q=F.map((f,i)=>[f,i]).filter(([f])=>f.socio===s),g=P.pagos[s]||{};
+ return`<div class="card" role="group" aria-label="Calculadora de ${esc(N(s))}"><h3>${esc(N(s))}</h3>${q.map(([f,i],j)=>`<fieldset>${sel('Rol','rol',f.rol,[['',''],...roles.map(r=>[r,r])],` data-i="${i}"`)}<div class="dosc">${inp('Inicio','inicio',f.inicio,{fecha:1,i})}${inp('Fin','fin',f.fin,{fecha:1,i})}${inp('Horas por día (lunes a viernes)','horasDia',f.horasDia,{num:1,i})}${inp('Horas sueltas (+ o −)','sueltas',f.sueltas,{num:1,i})}${inp('Sábados trabajados','sabados',f.sabados,{num:1,i})}${inp('Horas por sábado','horasSabado',f.horasSabado,{num:1,i})}</div>${inp('Tarifa especial (opcional)','especial',f.especial,{peso:1,i})}<div class="gris" id="f${i}"></div>${j?`<button class="link" data-quitar="${i}">Quitar este rol</button>`:''}</fieldset>`).join('')}<button class="link" data-otro="${s}" style="align-self:start;margin:6px 0 12px">+ Agregar otro rol</button>
+ <div class="tot"><div id="t${si}"></div><div class="dosc">${inp('Retención y aportes descontados','descuento',g.descuento,{peso:1,s})}${sel('Pago del trabajo','estado',g.estado||'Pendiente',[['Pendiente','Pendiente'],['Pagado','Pagado']],` data-s="${s}"`)}</div><div id="n${si}"></div></div></div>`}).join('')}</section>
+ <div class="dosg"><section class="card"><h2>3. La cuenta del proyecto</h2><p class="sub">Todo sin IVA, porque el IVA no es de la empresa</p><div id="cuenta"></div></section><section class="card"><h2>4. Guardar en el histórico</h2><div id="guardar" role="status"></div></section></div>`}
+function calcular(){R=cuenta(P,F);const l=(t,v,c='')=>`<div class="lin ${c}"><span>${t}</span><b>${v}</b></div>`,neg=[];
+ for(const k of['ivaGastos','retRenta','retIva','retIca','recibido'])if(Number.isNaN(P[k]))neg.push('Hay un valor de cobro o retención mal escrito');
+ R.filas.forEach((f,i)=>{const x=$('f'+i);if(x)x.innerHTML=f.vacia?'':f.error?`<span class="mal">⚠ ${esc(f.error)}</span>`:`${f.dias!=null?`${f.dias} días hábiles · `:''}${nh(f.horas)} horas × ${$$(f.tarifa)}`});
+ R.socios.forEach((s,i)=>{const d=(P.pagos[s.socio]||{}).descuento;if(Number.isNaN(d)||d>s.trabajo&&R.listo)neg.push(`${N(s.socio)}: revisa la retención y los aportes`);
+  $('t'+i).innerHTML=`<div class="lin g"><span>A pagar por trabajo</span><b>${$$(s.trabajo)}</b></div><div class="lin gris"><span>Dividendo estimado (${pc(s.parte)})</span><span>${s.dividendo==null?'—':$$(s.dividendo)}</span></div>`+l('Total estimado',s.total==null?'—':$$(s.total));
+  $('n'+i).innerHTML=l('Neto por trabajo',$$(s.trabajo-(d||0)))});
+ if(neg.length&&R.listo){R.listo=false;R.errores.push(...new Set(neg))}
+ $('cobro').innerHTML=R.listo?`<div style="max-width:480px;margin-top:10px">${l('IVA de la factura',$$(R.iva))+l('Total de la factura',$$(P.valor+R.iva))+l('Debe llegar al banco',$$(R.banco))}</div>${R.avisos.map(a=>`<p class="aviso">⚠ ${esc(a)}</p>`).join('')}`:'';
+ $('cuenta').innerHTML=R.listo?l('Valor del proyecto',$$(P.valor))+l(R.regimen==='SIMPLE'?'− ICA (incluido en el SIMPLE)':`− ICA (${pc(R.P.ica)})`,$$(R.ica))+l('− Gastos',$$(R.gastos))+l('− Trabajo de los tres',$$(R.trabajo))+l('= Ganancia antes de renta',$$(R.antes),'sum')+l(R.regimen==='SIMPLE'?`− SIMPLE (${pc(R.P.simple)})`:`− Renta (${pc(R.P.renta)})`,$$(R.renta))+l('= Ganancia neta',$$(R.neta),'sum')+l(`Reserva de la empresa${P.reservaFija==null?` (${pc(R.P.reserva)})`:''}`,$$(R.reserva))+l('Dividendos estimados',$$(R.dividendos))+(R.neta<0?`<p class="aviso"><b class="mal">⚠ NO ALCANZA: faltan ${$$(-R.neta)}.</b> El trabajo acordado se debe igual. Revisen el precio o las horas antes de comprometerse.</p>`:'<p class="ok"><b>✓ Alcanza</b></p>')+'<p class="gris">ESTIMADO. Tarifas de impuestos por confirmar con el contador.</p>':`<p class="gris">Para ver la cuenta:</p><ul>${R.errores.map(e=>`<li>${esc(e)}</li>`).join('')}</ul>`;
+ pGuardar()}
+function pGuardar(){const g=$('guardar');if(!g)return;const dup=B.proyectos.some((p,i)=>i!==orig&&p.factura===P.factura.trim()),puede=R.listo&&R.trabajo>0&&P.factura.trim()&&P.cliente.trim()&&!dup;
+ g.innerHTML=(msg?`<p class="aviso">${esc(msg)}</p>`:'')+(ver?`<p><b>¿Guardo esto?</b></p>${R.socios.filter(s=>s.horas).map(s=>`<div class="lin"><span>${esc(N(s.socio))}, ${nh(s.horas)} horas</span><b>${$$(s.trabajo)}</b></div>`).join('')}<label style="margin-top:10px">¿Quién lo aprueba?<select id="aprueba"><option value=""></option>${IDS.map(s=>`<option value="${s}">${esc(N(s))}</option>`).join('')}</select></label><div class="pie"><button class="pri" data-a="si"${ocupado?' disabled':''}>${ocupado?'Guardando…':'Sí, guardar'}</button><button data-a="no"${ocupado?' disabled':''}>Cancelar</button></div>`
+ :`<p class="sub">${dup?'Ya existe un proyecto con ese número. Ábrelo desde el histórico.':puede?'Revisa la cuenta antes de guardar.':'Completa los datos que faltan: número, cliente, valor y horas.'}</p><button class="pri" data-a="ver"${puede?'':' disabled'}>Guardar</button> <button data-a="limpiar">${orig==null?'Limpiar todo':'Salir sin guardar'}</button>`)}
+let A=null;
+function vAjustes(){A=A||copia(B.config);const p=A.parametros[A.parametros.length-1],i=A.parametros.length-1,x=(t,k)=>`<label>${t}<input type="text" inputmode="decimal" data-par="${k}" value="${muestra(Math.round(p[k]*1e6)/1e4)}"></label>`;
+ return`${msg?`<p class="aviso">${esc(msg)}</p>`:''}<section class="card"><h2>Nombres de los socios</h2><div class="campos" style="margin-top:10px">${IDS.map(s=>`<label>${esc(N(s))}<input data-nom="${s}" value="${esc(A.nombres[s])}"></label>`).join('')}</div></section>
+ <section class="card"><h2>Tarifas por hora</h2><p class="sub">Para cambiar una tarifa, agrega otra con su fecha. Las anteriores se conservan para no alterar pagos guardados.</p>${tabla([['Rige desde'],['Rol'],['Tarifa por hora',1]],A.tarifas.map(t=>[esc(t.desde),esc(t.rol),$$(t.tarifa)]))}<div class="campos" style="margin-top:12px"><label>Rige desde<input type="date" id="td"></label><label>Rol<input id="tr" list="roles"></label><datalist id="roles">${[...new Set(A.tarifas.map(t=>t.rol))].map(r=>`<option value="${esc(r)}">`).join('')}</datalist><label>Tarifa por hora<input id="tt" inputmode="decimal" data-peso="1"></label><label><button data-a="tarifa">Agregar tarifa</button></label></div></section>
+ <section class="card"><h2>Año ${p.anio}</h2><p class="sub">Porcentajes. Cámbialos solo cuando el contador los confirme.</p><div class="campos"><label>Régimen<select data-par="regimen">${['Ordinario','SIMPLE'].map(r=>`<option${r===p.regimen?' selected':''}>${r}</option>`).join('')}</select></label>${x('IVA %','iva')+x('Renta %','renta')+x('ICA %','ica')+x('SIMPLE %','simple')+x('Reserva %','reserva')+x('Retención de renta %','retRenta')+x('Retención de IVA %','retIva')+x('Retención de ICA %','retIca')}</div><div class="pie"><button data-a="anio">Agregar el año ${p.anio+1}</button></div></section>
+ <section class="card"><h2>Festivos</h2><p class="sub">Una fecha por línea, como 2027-12-25.</p><textarea id="fest" aria-label="Festivos">${esc(A.festivos.join('\n'))}</textarea></section>
+ <button class="pri" data-a="ajustes"${ocupado?' disabled':''}>${ocupado?'Guardando…':'Guardar ajustes'}</button> <button data-a="desajustes">Descartar cambios</button>`}
+function leerAjustes(){const p=A.parametros[A.parametros.length-1];document.querySelectorAll('[data-nom]').forEach(e=>A.nombres[e.dataset.nom]=e.value.trim());
+ document.querySelectorAll('[data-par]').forEach(e=>{const k=e.dataset.par;p[k]=k==='regimen'?e.value:(v=>v==null?NaN:Math.round(v*1e4)/1e6)(aNum(e.value))});A.festivos=[...new Set($('fest').value.split(/\s+/).filter(Boolean))].sort()}
+function errAjustes(c){const p=c.parametros[c.parametros.length-1];if(new Set(Object.values(c.nombres)).size<3||Object.values(c.nombres).some(x=>!x))return'Los tres socios necesitan nombres distintos.';
+ if(Object.entries(p).some(([k,v])=>!['anio','regimen'].includes(k)&&!(v>=0&&v<=1)))return'Revisa los porcentajes: deben estar entre 0 y 100.';if(c.festivos.some(f=>!/^\d{4}-\d\d-\d\d$/.test(f)||Number.isNaN(Date.parse(f))))return'Hay un festivo mal escrito.';
+ for(const x of B.proyectos){const a=cuenta(x,x.filas),b=cuenta(x,x.filas,c);if(a.listo&&(!b.listo||Math.abs(a.trabajo-b.trabajo)>1))return`Ese cambio alteraría los pagos ya guardados de ${x.factura}. Revisa las tarifas o los festivos.`}return''}
+// --- GitHub: lee y guarda datos.json en un repositorio PRIVADO
+async function gh(ruta,o={}){let r;try{r=await fetch('https://api.github.com/repos/'+con.repo+ruta,{...o,cache:'no-store',headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',Authorization:'Bearer '+con.llave}})}catch(e){throw Error('No hay conexión con GitHub.')}
+ if(r.ok)return r.json();const e=Error({401:'La llave no sirve o ya venció.',403:'La llave no tiene permiso para esto.',404:'No encontré el repositorio o el archivo. Revisa el nombre y que la llave tenga acceso.',409:'Alguien guardó antes que tú. Vuelve a conectar para traer sus cambios.',422:'Alguien guardó antes que tú. Vuelve a conectar para traer sus cambios.'}[r.status]||'GitHub respondió con un error ('+r.status+').');e.status=r.status;throw e}
+const de64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0))),a64=s=>{let b='';for(const c of new TextEncoder().encode(s))b+=String.fromCharCode(c);return btoa(b)};
+function revisar(d){const c=d&&d.config;if(!d||d.version!==1||!Array.isArray(d.proyectos)||!c||!IDS.every(s=>typeof c.nombres?.[s]==='string')||!['acciones','parametros','tarifas','festivos'].every(k=>Array.isArray(c[k]))||!c.parametros.length||d.proyectos.some(p=>!p||typeof p.factura!=='string'||typeof p.fecha!=='string'||!Array.isArray(p.filas)||!p.pagos))throw Error('datos.json no tiene la forma esperada. No se cambió nada.');return d}
+async function privado(){const r=await gh('');if(r.private!==true)throw Error('Ese repositorio es PÚBLICO. Cámbialo a privado antes de usarlo: cualquiera podría ver las cuentas.')}
+async function conectar(repo,llave){con={repo,llave};try{await privado();const a=await gh('/contents/datos.json');B=revisar(JSON.parse(de64(a.content)));con.sha=a.sha}catch(e){con=null;B=JSON.parse(DEMO);throw e}}
+async function guardar(nuevo,nota){if(!con){B=nuevo;return'Guardado solo en esta página de ejemplo. Al recargar, se borra.'}
+ await privado();const texto=JSON.stringify(nuevo,null,1),r=await gh('/contents/datos.json',{method:'PUT',body:JSON.stringify({message:nota,content:a64(texto),sha:con.sha})});
+ con.sha=r.content.sha;B=nuevo;try{const l=await gh('/git/blobs/'+con.sha);if(de64(l.content)!==texto)return'⚠ Se guardó, pero al leerlo de nuevo no coincide. Vuelve a conectar y revisa.'}catch(e){return'Se guardó, pero no pude comprobarlo. Vuelve a conectar y revisa.'}
+ return'✓ Guardado en GitHub y comprobado.'}
+function pintar(){$('nav').innerHTML=[['resumen','Resumen'],['calculadora','Calculadora'],['historico','Histórico'],['ajustes','Ajustes']].map(([k,t])=>`<button data-v="${k}"${k===vista?' aria-current="page"':''}>${t}</button>`).join('');
+ $('estado').textContent=con?'Conectado a '+con.repo:'Datos de ejemplo';$('bcon').textContent=con?'Desconectar':'Conectar mis datos';
+ $('modo').innerHTML=con?'':'<p class="aviso"><b>Datos de ejemplo.</b> Los nombres, tarifas y valores son inventados. Sin conectar, nada se guarda. No escribas datos reales aquí.</p>';
+ $('vista').innerHTML={resumen:vResumen,calculadora:vCalc,historico:vHist,ajustes:vAjustes}[vista]();if(vista==='calculadora')calcular()}
+const ir=v=>{vista=v;A=null;pintar()};
+async function siGuardar(){const ap=$('aprueba').value;if(!ap){msg='Elige quién lo aprueba.';return pGuardar()}
+ const n=copia(B),filas=F.filter((f,i)=>!R.filas[i].vacia).map(f=>Object.fromEntries(CAMPOS.map(k=>[k,f[k]]))),pagos={};R.socios.forEach(s=>{if(s.horas){const g=P.pagos[s.socio]||{};pagos[s.socio]={estado:g.estado||'Pendiente',descuento:g.descuento||0}}});
+ const p={...P,factura:P.factura.trim(),cliente:P.cliente.trim(),aprueba:ap,pagos,filas},era=orig;if(era==null)n.proyectos.push(p);else n.proyectos[era]=p;
+ ocupado=true;msg='';pGuardar();try{msg=await guardar(n,`${era==null?'Agregar':'Corregir'} ${p.factura}. Aprueba: ${N(ap)}`);vaciar()}catch(e){msg='No se guardó: '+e.message;ver=false}ocupado=false;pintar()}
+document.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!k)return;let v=t.dataset.peso?aPesos(t.value):t.dataset.num?aNum(t.value):t.value;if(k==='anulada')v=v==='si';
+ const o=t.dataset.s?(P.pagos[t.dataset.s]=P.pagos[t.dataset.s]||{}):t.dataset.i!=null?F[t.dataset.i]:P;t.setAttribute('aria-invalid',Number.isNaN(v));o[k]=v;ver=false;msg='';calcular()});
+document.addEventListener('change',e=>{if(e.target.id==='fcli'){filtro.cliente=e.target.value;pintar()}if(e.target.id==='fani'){filtro.anio=e.target.value;pintar()}});
+document.addEventListener('focusout',e=>{const t=e.target;if(t.dataset&&t.dataset.peso){const v=aPesos(t.value);if(v!=null&&!Number.isNaN(v))t.value=muestra(v,1)}});
+document.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t||t.disabled||ocupado)return;const d=t.dataset;
+ if(d.v){msg='';ir(d.v)}
+ if(d.abrir!=null){const p=copia(B.proyectos[d.abrir]);orig=+d.abrir;P=p;F=IDS.flatMap(s=>{const q=p.filas.filter(f=>f.socio===s);return q.length?q:[nueva(s)]});ver=false;msg='';ir('calculadora')}
+ if(d.otro){F.push(nueva(d.otro));pintar()}if(d.quitar!=null){F.splice(+d.quitar,1);pintar()}
+ if(d.a==='limpiar'){vaciar();msg='';pintar()}if(d.a==='ver'){ver=true;msg='';pGuardar()}if(d.a==='no'){ver=false;pGuardar()}if(d.a==='si')siGuardar();
+ if(d.a==='tarifa'){leerAjustes();const x={desde:$('td').value,rol:$('tr').value.trim(),tarifa:aPesos($('tt').value)};msg=!x.desde||!x.rol||!(x.tarifa>0)?'Completa fecha, rol y tarifa.':A.tarifas.some(y=>y.desde===x.desde&&y.rol===x.rol)?'Ya hay una tarifa de ese rol con esa fecha.':'';if(!msg){A.tarifas.push(x);msg='Tarifa agregada. Falta pulsar «Guardar ajustes».'}pintar()}
+ if(d.a==='anio'){leerAjustes();const u=A.parametros[A.parametros.length-1];A.parametros.push({...u,anio:u.anio+1});msg=`Año ${u.anio+1} agregado con los porcentajes de ${u.anio}. Confírmalos con el contador y agrega sus festivos.`;pintar()}
+ if(d.a==='desajustes'){msg='';A=null;pintar()}
+ if(d.a==='ajustes'){leerAjustes();msg=errAjustes(A);if(!msg){const c=A;ocupado=true;pintar();try{msg=await guardar({...copia(B),config:c},'Cambiar ajustes');A=null}catch(x){msg='No se guardó: '+x.message}ocupado=false}pintar()}
+ if(t.id==='bcon'){if(con){con=null;B=JSON.parse(DEMO);filtro={cliente:'',anio:''};vaciar();msg='';ir('resumen')}else $('conexion').hidden=false}
+ if(t.id==='bcan'){$('conexion').hidden=true;$('llave').value=''}});
+$('fcon').addEventListener('submit',async e=>{e.preventDefault();const r=$('repo').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/\/$/,''),k=$('llave').value.trim();
+ if(!/^[\w.-]+\/[\w.-]+$/.test(r)){$('modo').innerHTML='<p class="aviso">Escribe el repositorio así: usuario/repositorio.</p>';return}
+ try{await conectar(r,k);$('llave').value='';$('conexion').hidden=true;filtro={cliente:'',anio:''};vaciar();msg='';ir('resumen')}catch(x){pintar();$('modo').innerHTML=`<p class="aviso"><b>No se conectó:</b> ${esc(x.message)}</p>`}});
+vaciar();pintar();
+</script></body></html>
